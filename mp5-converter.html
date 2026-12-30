@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MP5 Studio — MP4 ↔ MP5 Converter</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .container {
+      width: 100%;
+      max-width: 860px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      align-self: flex-start;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+    .logo-icon {
+      width: 44px;
+      height: 44px;
+      background: #4ade80;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(74, 222, 128, 0.3);
+    }
+    .logo-ring {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f97316, #a855f7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-inner {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-triangle {
+      width: 0;
+      height: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 8px solid #f8fafc;
+      margin-left: 2px;
+    }
+    h1 { margin: 0; font-size: 1.6rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      background: #00FF00;
+      color: #052e16;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+    p.subtitle { color: var(--muted); margin: 0 0 22px; font-size: 0.95rem; line-height: 1.5; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 12px; flex-wrap: wrap; }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--accent); color: var(--text); }
+    .tab-btn.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+      background: #0f172a;
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+    input[type="file"], input[type="number"], select {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    input[type="color"] { width: 100%; height: 36px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; background: #1e293b; padding: 2px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 8px; }
+    .preview-box {
+      margin: 16px 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background-color: #0b1120;
+      background-image:
+        linear-gradient(45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(-45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1e293b 75%),
+        linear-gradient(-45deg, transparent 75%, #1e293b 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 260px;
+      position: relative;
+    }
+    canvas { max-width: 100%; max-height: 380px; display: block; }
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    button.primary {
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      flex: 1;
+      min-width: 200px;
+      transition: background 0.15s ease;
+    }
+    button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    button.primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.secondary {
+      background: #334155;
+      color: var(--text);
+      border: none;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button.secondary:hover:not(:disabled) { background: #475569; }
+    button.secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 14px;
+      display: none;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s linear;
+    }
+    .status { margin-top: 10px; font-size: 0.9rem; color: #38bdf8; min-height: 22px; }
+    .spec-box {
+      margin-top: 24px;
+      padding: 14px 16px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .spec-box code { color: #4ade80; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo-icon" aria-hidden="true">
+        <div class="logo-ring">
+          <div class="logo-inner">
+            <div class="logo-triangle"></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h1>MP5 Studio <span class="badge">ALPHA VIDEO</span></h1>
+      </div>
+    </header>
+    <p class="subtitle">
+      Self-contained converter for the <b>.mp5 Transparent Video Format</b>. Strip backgrounds from MP4 videos into backgroundless <code>.mp5</code> archives, or export <code>.mp5</code> files back to <b>#00FF00</b> green-screen videos for editing.
+    </p>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBtnToMp5" onclick="switchTab('toMp5')">1. MP4 → MP5 (Remove Background)</button>
+      <button class="tab-btn" id="tabBtnToMp4" onclick="switchTab('toMp4')">2. MP5 → Green Screen Video</button>
+    </div>
+
+    <!-- PANEL 1: MP4 TO MP5 -->
+    <div id="toMp5" class="panel active">
+      <div class="controls">
+        <label>Select MP4 Video
+          <input type="file" id="mp4Input" accept="video/mp4,video/*" />
+        </label>
+        <label>Background Color to Remove
+          <input type="color" id="keyColor" value="#00ff00" />
+        </label>
+        <label>Color Tolerance (<span id="tolVal">65</span>)
+          <input type="range" id="tolerance" min="5" max="220" value="65" oninput="document.getElementById('tolVal').textContent=this.value" />
+        </label>
+        <label>Target FPS
+          <input type="number" id="fpsInput" value="30" min="1" max="60" />
+        </label>
+      </div>
+
+      <div class="preview-box">
+        <canvas id="previewCanvas" width="640" height="360"></canvas>
+      </div>
+
+      <div class="btn-row">
+        <button class="secondary" id="eyedropBtn" onclick="toggleEyedropper()" disabled>Pick Color from Preview</button>
+        <button class="primary" id="convertToMp5Btn" onclick="convertMp4ToMp5()" disabled>Convert & Download .MP5</button>
+      </div>
+      <div class="progress-wrap" id="progWrapMp5"><div class="progress-bar" id="progBarMp5"></div></div>
+      <div class="status" id="statusMp5">Upload an MP4 file to preview background removal.</div>
+    </div>
+
+    <!-- PANEL 2: MP5 TO GREEN SCREEN -->
+    <div id="toMp4" class="panel">
+      <div class="controls">
+        <label>Select .MP5 File
+          <input type="file" id="mp5Input" accept=".mp5,application/zip" />
+        </label>
+        <label>Export Background Color
+          <input type="color" id="exportBgColor" value="#00ff00" oninput="if(loadedZip) renderMp5Frame(currentPreviewIdx)" />
+        </label>
+      </div>
+
+      <div class="preview-box">
+        <canvas id="exportCanvas" width="640" height="360"></canvas>
+      </div>
+
+      <div class="btn-row">
+        <button class="secondary" id="playMp5Btn" onclick="togglePlayMp5()" disabled>Play / Pause Preview</button>
+        <button class="primary" id="convertToMp4Btn" onclick="convertMp5ToVideo()" disabled>Export Green-Screen Video</button>
+      </div>
+      <div class="progress-wrap" id="progWrapMp4"><div class="progress-bar" id="progBarMp4"></div></div>
+      <div class="status" id="statusMp4">Upload a .mp5 file to preview and export with #00FF00 green screen.</div>
+    </div>
+
+    <div class="spec-box">
+      <b>Format Spec:</b> <code>FILE_TYPE: MP5</code> • <code>BACKGROUND: Transparent (Backgroundless)</code> • <code>EXPORT_TO_MP4_BACKGROUND: Green Screen (#00FF00)</code> • <code>FPS: 30</code>. Works 100% offline in your browser with zero external dependencies.
+    </div>
+  </div>
+
+  <video id="hiddenVideo" muted playsinline style="display:none;"></video>
+
+  <script>
+    // =========================================================================
+    // Built-in Zero-Dependency Store-ZIP Writer & Reader (Works 100% Offline)
+    // =========================================================================
+    const crcTable = (() => {
+      const table = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        table[n] = c >>> 0;
+      }
+      return table;
+    })();
+
+    function crc32(uint8) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < uint8.length; i++) {
+        crc = crcTable[(crc ^ uint8[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function createZipBlob(files) {
+      // files: Array of { name: string, data: Uint8Array }
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const file of files) {
+        const nameBytes = encoder.encode(file.name);
+        const data = file.data;
+        const checksum = crc32(data);
+        const size = data.length;
+
+        // Local File Header (30 bytes + name)
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034b50, true); // Local file header signature
+        lv.setUint16(4, 20, true);         // Version needed
+        lv.setUint16(6, 0x0800, true);     // UTF-8 flag
+        lv.setUint16(8, 0, true);          // Compression method: 0 (STORE)
+        lv.setUint16(10, 0, true);         // Mod time
+        lv.setUint16(12, 0x0021, true);    // Mod date
+        lv.setUint32(14, checksum, true);  // CRC-32
+        lv.setUint32(18, size, true);      // Compressed size
+        lv.setUint32(22, size, true);      // Uncompressed size
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);         // Extra field length
+        localHeader.set(nameBytes, 30);
+
+        localParts.push(localHeader, data);
+
+        // Central Directory Header (46 bytes + name)
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014b50, true); // Central directory signature
+        cv.setUint16(4, 20, true);         // Version made by
+        cv.setUint16(6, 20, true);         // Version needed
+        cv.setUint16(8, 0x0800, true);     // UTF-8 flag
+        cv.setUint16(10, 0, true);         // Compression method: 0 (STORE)
+        cv.setUint16(12, 0, true);         // Mod time
+        cv.setUint16(14, 0x0021, true);    // Mod date
+        cv.setUint32(16, checksum, true);  // CRC-32
+        cv.setUint32(20, size, true);      // Compressed size
+        cv.setUint32(24, size, true);      // Uncompressed size
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);         // Extra field length
+        cv.setUint16(32, 0, true);         // File comment length
+        cv.setUint16(34, 0, true);         // Disk number start
+        cv.setUint16(36, 0, true);         // Internal attributes
+        cv.setUint32(38, 0, true);         // External attributes
+        cv.setUint32(42, offset, true);    // Relative offset of local header
+        centralHeader.set(nameBytes, 46);
+
+        centralParts.push(centralHeader);
+        offset += localHeader.length + size;
+      }
+
+      let centralSize = 0;
+      for (const c of centralParts) centralSize += c.length;
+
+      // End of Central Directory Record (22 bytes)
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, eocd], { type: "application/octet-stream" });
+    }
+
+    async function readZipEntries(arrayBuffer) {
+      const view = new DataView(arrayBuffer);
+      const bytes = new Uint8Array(arrayBuffer);
+      const decoder = new TextDecoder();
+      const entries = new Map();
+
+      // Locate End of Central Directory (EOCD)
+      let eocdOffset = -1;
+      for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+        if (view.getUint32(i, true) === 0x06054b50) {
+          eocdOffset = i;
+          break;
+        }
+      }
+      if (eocdOffset === -1) throw new Error("Invalid archive format.");
+
+      const totalEntries = view.getUint16(eocdOffset + 10, true);
+      let cdOffset = view.getUint32(eocdOffset + 16, true);
+
+      for (let i = 0; i < totalEntries; i++) {
+        if (view.getUint32(cdOffset, true) !== 0x02014b50) break;
+        const compression = view.getUint16(cdOffset + 10, true);
+        const compSize = view.getUint32(cdOffset + 20, true);
+        const uncompSize = view.getUint32(cdOffset + 24, true);
+        const nameLen = view.getUint16(cdOffset + 28, true);
+        const extraLen = view.getUint16(cdOffset + 30, true);
+        const commentLen = view.getUint16(cdOffset + 32, true);
+        const localOffset = view.getUint32(cdOffset + 42, true);
+
+        const name = decoder.decode(bytes.subarray(cdOffset + 46, cdOffset + 46 + nameLen));
+        const localNameLen = view.getUint16(localOffset + 26, true);
+        const localExtraLen = view.getUint16(localOffset + 28, true);
+        const dataStart = localOffset + 30 + localNameLen + localExtraLen;
+        const rawSlice = bytes.subarray(dataStart, dataStart + compSize);
+
+        if (compression === 0) {
+          entries.set(name, rawSlice);
+        } else if (compression === 8 && typeof DecompressionStream !== "undefined") {
+          const ds = new DecompressionStream("deflate-raw");
+          const writer = ds.writable.getWriter();
+          writer.write(rawSlice);
+          writer.close();
+          const decompBuf = await new Response(ds.readable).arrayBuffer();
+          entries.set(name, new Uint8Array(decompBuf));
+        } else {
+          throw new Error("Unsupported compression in .mp5 file.");
+        }
+
+        cdOffset += 46 + nameLen + extraLen + commentLen;
+      }
+      return entries;
+    }
+
+    // =========================================================================
+    // UI & Video Conversion Logic
+    // =========================================================================
+    function switchTab(id) {
+      stopMp5Playback();
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.getElementById(id === 'toMp5' ? 'tabBtnToMp5' : 'tabBtnToMp4').classList.add('active');
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      return {
+        r: parseInt(clean.substring(0, 2), 16),
+        g: parseInt(clean.substring(2, 4), 16),
+        b: parseInt(clean.substring(4, 6), 16)
+      };
+    }
+
+    function rgbToHex(r, g, b) {
+      return "#" + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+
+    const mp4Input = document.getElementById('mp4Input');
+    const hiddenVideo = document.getElementById('hiddenVideo');
+    const previewCanvas = document.getElementById('previewCanvas');
+    const pCtx = previewCanvas.getContext('2d', { willReadFrequently: true });
+    let loadedFileName = 'video';
+    let eyedropperActive = false;
+
+    mp4Input.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      loadedFileName = file.name.replace(/\.[^/.]+$/, '');
+      hiddenVideo.src = URL.createObjectURL(file);
+      hiddenVideo.onloadeddata = () => {
+        previewCanvas.width = hiddenVideo.videoWidth || 1920;
+        previewCanvas.height = hiddenVideo.videoHeight || 1080;
+        hiddenVideo.currentTime = Math.min(0.1, hiddenVideo.duration || 0);
+      };
+      hiddenVideo.onseeked = () => {
+        drawKeyedFrame(hiddenVideo, pCtx, previewCanvas.width, previewCanvas.height);
+        document.getElementById('convertToMp5Btn').disabled = false;
+        document.getElementById('eyedropBtn').disabled = false;
+        document.getElementById('statusMp5').textContent =
+          `Ready: ${previewCanvas.width}x${previewCanvas.height}. Adjust color/tolerance until background shows checkerboard.`;
+      };
+    });
+
+    ['keyColor', 'tolerance'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        if (hiddenVideo.readyState >= 2) {
+          drawKeyedFrame(hiddenVideo, pCtx, previewCanvas.width, previewCanvas.height);
+        }
+      });
+    });
+
+    function toggleEyedropper() {
+      eyedropperActive = !eyedropperActive;
+      const btn = document.getElementById('eyedropBtn');
+      if (eyedropperActive) {
+        btn.textContent = "Click background on preview...";
+        previewCanvas.style.cursor = "crosshair";
+        // Draw unkeyed frame briefly so user can pick exact background pixel
+        pCtx.drawImage(hiddenVideo, 0, 0, previewCanvas.width, previewCanvas.height);
+      } else {
+        btn.textContent = "Pick Color from Preview";
+        previewCanvas.style.cursor = "default";
+        drawKeyedFrame(hiddenVideo, pCtx, previewCanvas.width, previewCanvas.height);
+      }
+    }
+
+    previewCanvas.addEventListener('click', (e) => {
+      if (!eyedropperActive || hiddenVideo.readyState < 2) return;
+      const rect = previewCanvas.getBoundingClientRect();
+      const scaleX = previewCanvas.width / rect.width;
+      const scaleY = previewCanvas.height / rect.height;
+      const x = Math.floor((e.clientX - rect.left) * scaleX);
+      const y = Math.floor((e.clientY - rect.top) * scaleY);
+
+      pCtx.drawImage(hiddenVideo, 0, 0, previewCanvas.width, previewCanvas.height);
+      const pixel = pCtx.getImageData(x, y, 1, 1).data;
+      document.getElementById('keyColor').value = rgbToHex(pixel[0], pixel[1], pixel[2]);
+
+      eyedropperActive = false;
+      document.getElementById('eyedropBtn').textContent = "Pick Color from Preview";
+      previewCanvas.style.cursor = "default";
+      drawKeyedFrame(hiddenVideo, pCtx, previewCanvas.width, previewCanvas.height);
+    });
+
+    function drawKeyedFrame(video, ctx, w, h) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(video, 0, 0, w, h);
+      const frame = ctx.getImageData(0, 0, w, h);
+      const data = frame.data;
+      const target = hexToRgb(document.getElementById('keyColor').value);
+      const tol = parseInt(document.getElementById('tolerance').value, 10);
+
+      for (let i = 0; i < data.length; i += 4) {
+        const dr = data[i] - target.r;
+        const dg = data[i + 1] - target.g;
+        const db = data[i + 2] - target.b;
+        const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+        if (dist < tol) {
+          data[i + 3] = 0;
+        }
+      }
+      ctx.putImageData(frame, 0, 0);
+    }
+
+    function seekVideo(video, time) {
+      return new Promise(resolve => {
+        const onSeeked = () => {
+          video.removeEventListener('seeked', onSeeked);
+          resolve();
+        };
+        video.addEventListener('seeked', onSeeked);
+        video.currentTime = Math.min(time, video.duration);
+      });
+    }
+
+    async function convertMp4ToMp5() {
+      const btn = document.getElementById('convertToMp5Btn');
+      const status = document.getElementById('statusMp5');
+      const progWrap = document.getElementById('progWrapMp5');
+      const progBar = document.getElementById('progBarMp5');
+
+      btn.disabled = true;
+      progWrap.style.display = 'block';
+      progBar.style.width = '0%';
+
+      const fps = parseInt(document.getElementById('fpsInput').value, 10) || 30;
+      const duration = hiddenVideo.duration || 1;
+      const totalFrames = Math.max(1, Math.floor(duration * fps));
+      const w = previewCanvas.width;
+      const h = previewCanvas.height;
+
+      const zipFiles = [];
+      const frameNames = [];
+
+      for (let i = 0; i < totalFrames; i++) {
+        const time = i / fps;
+        const pct = Math.round(((i + 1) / totalFrames) * 100);
+        progBar.style.width = pct + '%';
+        status.textContent = `Encoding transparent frame ${i + 1} of ${totalFrames} (${pct}%)...`;
+
+        await seekVideo(hiddenVideo, time);
+        drawKeyedFrame(hiddenVideo, pCtx, w, h);
+
+        const frameFile = `frame_${String(i).padStart(4, '0')}.png`;
+        frameNames.push(frameFile);
+        const blob = await new Promise(res => previewCanvas.toBlob(res, 'image/png'));
+        const buf = new Uint8Array(await blob.arrayBuffer());
+        zipFiles.push({ name: frameFile, data: buf });
+      }
+
+      const manifest = {
+        FILE_TYPE: "MP5",
+        NAME: "Transparent Video Format",
+        BACKGROUND: "Transparent (Backgroundless)",
+        EXPORT_TO_MP4_BACKGROUND: "Green Screen (#00FF00)",
+        RESOLUTION: `${w}x${h}`,
+        width: w,
+        height: h,
+        FPS: fps,
+        frames: frameNames
+      };
+
+      const manifestBytes = new TextEncoder().encode(JSON.stringify(manifest, null, 2));
+      zipFiles.unshift({ name: "manifest.json", data: manifestBytes });
+
+      status.textContent = "Packaging .mp5 archive...";
+      const mp5Blob = createZipBlob(zipFiles);
+
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(mp5Blob);
+      a.download = `${loadedFileName}.mp5`;
+      a.click();
+
+      status.textContent = `Done! Downloaded ${loadedFileName}.mp5 (${totalFrames} transparent frames @ ${fps} FPS).`;
+      btn.disabled = false;
+    }
+
+    // =========================================================================
+    // PANEL 2: MP5 TO GREEN SCREEN VIDEO
+    // =========================================================================
+    let loadedZip = null;
+    let loadedManifest = null;
+    let mp5BaseName = 'output';
+    let currentPreviewIdx = 0;
+    let playTimer = null;
+
+    function stopMp5Playback() {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+    }
+
+    function togglePlayMp5() {
+      if (!loadedZip || !loadedManifest) return;
+      if (playTimer) {
+        stopMp5Playback();
+        return;
+      }
+      const fps = loadedManifest.FPS || 30;
+      playTimer = setInterval(async () => {
+        currentPreviewIdx = (currentPreviewIdx + 1) % loadedManifest.frames.length;
+        await renderMp5Frame(currentPreviewIdx);
+      }, 1000 / fps);
+    }
+
+    document.getElementById('mp5Input').addEventListener('change', async (e) => {
+      stopMp5Playback();
+      const file = e.target.files[0];
+      if (!file) return;
+      mp5BaseName = file.name.replace(/\.[^/.]+$/, '');
+      const status = document.getElementById('statusMp4');
+      status.textContent = "Reading .mp5 file...";
+
+      try {
+        const buffer = await file.arrayBuffer();
+        loadedZip = await readZipEntries(buffer);
+        const manifestBytes = loadedZip.get("manifest.json");
+        if (!manifestBytes) throw new Error("Missing manifest.json");
+
+        loadedManifest = JSON.parse(new TextDecoder().decode(manifestBytes));
+        currentPreviewIdx = 0;
+
+        const canvas = document.getElementById('exportCanvas');
+        canvas.width = loadedManifest.width || 1920;
+        canvas.height = loadedManifest.height || 1080;
+
+        if (loadedManifest.frames && loadedManifest.frames.length > 0) {
+          await renderMp5Frame(0);
+        }
+        document.getElementById('convertToMp4Btn').disabled = false;
+        document.getElementById('playMp5Btn').disabled = false;
+        status.textContent = `Loaded ${file.name} (${loadedManifest.frames.length} frames @ ${loadedManifest.FPS || 30} FPS).`;
+      } catch (err) {
+        loadedZip = null;
+        loadedManifest = null;
+        document.getElementById('convertToMp4Btn').disabled = true;
+        document.getElementById('playMp5Btn').disabled = true;
+        status.textContent = "Error: Could not read .mp5 file (" + err.message + ").";
+      }
+    });
+
+    async function renderMp5Frame(index) {
+      const canvas = document.getElementById('exportCanvas');
+      const ctx = canvas.getContext('2d');
+      const bg = document.getElementById('exportBgColor').value;
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const frameName = loadedManifest.frames[index];
+      const frameBytes = loadedZip.get(frameName);
+      if (!frameBytes) return;
+
+      const imgBlob = new Blob([frameBytes], { type: "image/png" });
+      const imgBitmap = await createImageBitmap(imgBlob);
+      ctx.drawImage(imgBitmap, 0, 0, canvas.width, canvas.height);
+    }
+
+    async function convertMp5ToVideo() {
+      if (!loadedZip || !loadedManifest) return;
+      stopMp5Playback();
+
+      const btn = document.getElementById('convertToMp4Btn');
+      const status = document.getElementById('statusMp4');
+      const progWrap = document.getElementById('progWrapMp4');
+      const progBar = document.getElementById('progBarMp4');
+
+      btn.disabled = true;
+      progWrap.style.display = 'block';
+      progBar.style.width = '0%';
+
+      const canvas = document.getElementById('exportCanvas');
+      const fps = loadedManifest.FPS || 30;
+      const stream = canvas.captureStream(fps);
+
+      let mimeType = 'video/webm';
+      let ext = 'webm';
+      if (MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')) {
+        mimeType = 'video/mp4;codecs=avc1';
+        ext = 'mp4';
+      } else if (MediaRecorder.isTypeSupported('video/mp4')) {
+        mimeType = 'video/mp4';
+        ext = 'mp4';
+      }
+
+      const recorder = new MediaRecorder(stream, { mimeType });
+      const chunks = [];
+
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: mimeType });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${mp5BaseName}_greenscreen.${ext}`;
+        a.click();
+        status.textContent = `Exported ${mp5BaseName}_greenscreen.${ext} with ${document.getElementById('exportBgColor').value} background!`;
+        btn.disabled = false;
+      };
+
+      recorder.start();
+      const total = loadedManifest.frames.length;
+      for (let i = 0; i < total; i++) {
+        const pct = Math.round(((i + 1) / total) * 100);
+        progBar.style.width = pct + '%';
+        status.textContent = `Rendering green-screen frame ${i + 1} of ${total} (${pct}%)...`;
+        await renderMp5Frame(i);
+        await new Promise(r => setTimeout(r, 1000 / fps));
+      }
+      recorder.stop();
+    }
+  </script>
+</body>
+</html>
